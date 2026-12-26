@@ -146,39 +146,39 @@
     },
     {
       "name": "@better-auth/core",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/drizzle-adapter",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/kysely-adapter",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/memory-adapter",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/mongo-adapter",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/passkey",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/prisma-adapter",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/telemetry",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "@better-auth/utils",
-      "versions": ["0.5.1"]
+      "versions": ["0.5.1", "0.5.3"]
     },
     {
       "name": "@better-fetch/fetch",
@@ -366,7 +366,7 @@
     },
     {
       "name": "@oxc-project/types",
-      "versions": ["0.154.0", "0.155.0"]
+      "versions": ["0.154.0", "0.155.0", "0.156.0"]
     },
     {
       "name": "@oxfmt/binding-darwin-arm64",
@@ -446,7 +446,7 @@
     },
     {
       "name": "@rolldown/binding-darwin-arm64",
-      "versions": ["1.2.15"]
+      "versions": ["1.2.15", "1.2.19"]
     },
     {
       "name": "@rolldown/pluginutils",
@@ -738,15 +738,15 @@
     },
     {
       "name": "auth",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "better-auth",
-      "versions": ["1.7.13"]
+      "versions": ["1.7.32"]
     },
     {
       "name": "better-call",
-      "versions": ["1.4.4"]
+      "versions": ["1.4.6"]
     },
     {
       "name": "bidi-js",
@@ -819,10 +819,6 @@
     {
       "name": "css-tree",
       "versions": ["3.2.1"]
-    },
-    {
-      "name": "cssesc",
-      "versions": ["3.0.0"]
     },
     {
       "name": "csstype",
@@ -1142,7 +1138,7 @@
     },
     {
       "name": "parse5",
-      "versions": ["8.0.1"]
+      "versions": ["8.1.1"]
     },
     {
       "name": "pathe",
@@ -1166,11 +1162,11 @@
     },
     {
       "name": "postcss",
-      "versions": ["8.5.31"]
+      "versions": ["8.5.31", "8.5.35"]
     },
     {
       "name": "postcss-selector-parser",
-      "versions": ["7.1.7"]
+      "versions": ["7.2.1"]
     },
     {
       "name": "powershell-utils",
@@ -1234,7 +1230,7 @@
     },
     {
       "name": "rolldown",
-      "versions": ["1.2.15"]
+      "versions": ["1.2.15", "1.2.19"]
     },
     {
       "name": "rolldown-plugin-dts",
@@ -1418,7 +1414,7 @@
     },
     {
       "name": "vite",
-      "versions": ["8.3.4"]
+      "versions": ["8.3.8"]
     },
     {
       "name": "vitepress",
@@ -1454,7 +1450,7 @@
     },
     {
       "name": "ws",
-      "versions": ["8.22.0"]
+      "versions": ["8.23.4"]
     },
     {
       "name": "wsl-utils",
@@ -1622,7 +1618,7 @@
     },
     {
       "name": "semver",
-      "versions": ["6.3.1", "7.8.5"]
+      "versions": ["6.3.2", "7.8.6"]
     },
     {
       "name": "yallist",
@@ -1644,7 +1640,7 @@
     },
     {
       "name": "source-map-js",
-      "versions": ["1.2.2"]
+      "versions": ["1.2.2", "1.3.0"]
     },
     {
       "name": "tough-cookie",
@@ -1664,7 +1660,7 @@
     },
     {
       "name": "entities",
-      "versions": ["7.0.1", "8.1.0"]
+      "versions": ["7.0.1", "8.1.0", "9.0.0"]
     },
     {
       "name": "webidl-conversions",

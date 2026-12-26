@@ -9,7 +9,7 @@ lifecycle. The SaaS example adds organizations, resource policies, MFA and passk
 
 Tested versions and limitations are explicit in
 [verification](verification). API stability follows the pinned vibe.js 0.1 and Better Auth
-1.7.13 compatibility baseline. No independent security audit has been performed.
+1.7.32 compatibility baseline. No independent security audit has been performed.
 
 | Layer          | Responsibility                                                                         |
 | -------------- | -------------------------------------------------------------------------------------- |
