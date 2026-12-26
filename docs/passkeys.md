@@ -1,6 +1,6 @@
 # Passkeys
 
-Passkeys are an optional official package: `@better-auth/passkey@1.7.13` on the server and
+Passkeys are an optional official package: `@better-auth/passkey@1.7.32` on the server and
 `@better-auth/passkey/client` on the browser. They are not a VibeAuth runtime dependency.
 Add the server plugin to Better Auth and `passkeyClient()` to VibeAuth's client options.
 Generate and review the resulting plugin schema before use.

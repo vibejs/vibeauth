@@ -7,7 +7,7 @@ independent security audit, successful external provider authentication, or a de
 
 ## 1. Better Auth version
 
-Better Auth **1.7.13**, with matching official passkey and Drizzle adapter packages, is the
+Better Auth **1.7.32**, with matching official passkey and Drizzle adapter packages, is the
 verified baseline. It was selected from the stable npm release channel; the 1.8 beta was
 excluded. The peer range is `~1.7.13`. vibe.js peers use `^0.1.0`.
 

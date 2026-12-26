@@ -7,7 +7,7 @@ fine-grained reactivity, dependency injection, router guards and typed business 
 owns passwords, cookies, sessions, OAuth and authentication plugins. VibeAuth does not create
 another authentication engine.
 
-The tested baseline is Better Auth **1.7.13**, vibe.js **0.1.0**, and Node **24.22.1**.
+The tested baseline is Better Auth **1.7.32**, vibe.js **0.1.0**, and Node **24.22.1**.
 There is no claim of an independent security audit.
 
 ## Install

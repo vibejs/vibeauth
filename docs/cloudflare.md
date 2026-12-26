@@ -3,7 +3,7 @@
 This deployment integration is **unverified**. No Worker build, workerd test, D1 migration or
 Cloudflare deployment was run. A Node build is not evidence of Workers compatibility.
 
-Better Auth 1.7.13's installed Kysely adapter detects D1 bindings directly and has a native D1
+Better Auth 1.7.32's installed Kysely adapter detects D1 bindings directly and has a native D1
 SQLite dialect. It also uses async context tracking. Upstream installation guidance specifies
 `nodejs_compat` (or the narrower async-local-storage flag for a suitable runtime). Check the
 compatibility date and flags for your Worker; do not import Node `DatabaseSync` there.

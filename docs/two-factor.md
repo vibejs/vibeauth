@@ -20,7 +20,7 @@ The real integration test enrolls TOTP, uses the official server-only test gener
 verifies it, rejects protected API access during a sign-in challenge and rejects reused backup
 codes. This tests integration with the real plugin, not its cryptographic algorithm.
 
-**Enforcement scope matters:** in 1.7.13 the plugin's default after-hook matches credential
+**Enforcement scope matters:** in 1.7.32 the plugin's default after-hook matches credential
 sign-in endpoints (email, username and phone). OAuth, passkeys and other passwordless sign-in
 methods are not automatically gated. `twoFactorEnabled` is an account preference, not proof
 that a particular session completed MFA. VibeAuth does not invent an assurance claim or a
