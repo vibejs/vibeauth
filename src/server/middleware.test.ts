@@ -1,3 +1,4 @@
+import { Agent, request as send } from 'node:http';
 // oxlint-disable typescript/no-extraneous-class -- vibe.js modules are plain classes registered with Module.
 import { expect, it, vi } from 'vitest';
 import { Module, VibeFactory } from '@usevibejs/server';
@@ -163,6 +164,38 @@ it('answers 413 to a chunked request over a real connection', async () => {
     });
     expect(await normal.json()).toEqual({ email: 'a@example.test' });
   } finally {
+    await app.close();
+  }
+});
+
+it('leaves the connection usable after a refused body, and TRACE to the application', async () => {
+  class Root {}
+  Module({})(Root);
+  const handler = vi.fn(async (request: Request) => new Response(await request.text()));
+  const app = await VibeFactory.create(Root, {
+    middleware: [createAuthMiddleware({ handler }, { bodyLimit: 1024 })],
+  });
+  const agent = new Agent({ keepAlive: true, maxSockets: 1 });
+  try {
+    const { url } = await app.listen(0, '127.0.0.1');
+    const status = (method: string, size = 0) =>
+      new Promise<number | undefined>((resolve, reject) => {
+        const headers = size > 0 ? { 'transfer-encoding': 'chunked' } : {};
+        const target = new URL('/api/auth/sign-in/email', url);
+        const request = send(target, { method, agent, headers }, (response) => {
+          response.resume().on('end', () => resolve(response.statusCode));
+        });
+        request.setTimeout(2000, () => request.destroy(new Error('timed out')));
+        request.on('error', reject).end('x'.repeat(size));
+      });
+    for (const size of [2 * 1024, 300 * 1024, 700 * 1024]) {
+      expect(await status('POST', size)).toBe(413);
+      expect(await status('GET')).toBe(200);
+    }
+    expect(await status('POST', 1024)).toBe(200);
+    expect(await status('TRACE')).toBe(404);
+  } finally {
+    agent.destroy();
     await app.close();
   }
 });

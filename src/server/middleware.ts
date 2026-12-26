@@ -6,21 +6,45 @@ export interface AuthHandler {
 }
 
 /**
- * `request` with its body in memory. Throws `HttpError` 413 past `limit` bytes and stops reading,
- * because Better Auth reads the whole body of any anonymous request.
+ * `request` with its body in memory. Throws `HttpError` 413 past `limit` bytes, because Better Auth
+ * reads the whole body of any anonymous request.
  */
-async function limitBody(request: Request, limit: number): Promise<Request> {
+async function limitBody(
+  request: Request & { readonly runtime?: { readonly name: string } },
+  limit: number,
+): Promise<Request> {
+  // Written this way round, a limit of NaN refuses requests instead of allowing every body.
+  const fits = (size: number) => size <= limit;
+  if (!fits(Number(request.headers.get('content-length')))) {
+    throw new HttpError(413, 'BODY_TOO_LARGE');
+  }
   if (!request.body) return request;
+  const reader = request.body.getReader();
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   let size = 0;
-  for await (const chunk of request.body) {
-    size += chunk.byteLength;
-    // Written this way round, a limit of NaN refuses every body instead of allowing it.
-    if (!(size <= limit)) throw new HttpError(413, 'BODY_TOO_LARGE');
-    chunks.push(chunk);
+  for (let read = await reader.read(); !read.done; read = await reader.read()) {
+    size += read.value.byteLength;
+    if (!fits(size)) {
+      void abandon(reader, request.runtime?.name === 'node');
+      throw new HttpError(413, 'BODY_TOO_LARGE');
+    }
+    chunks.push(read.value);
   }
   const { method, headers, signal } = request;
   return new Request(request.url, { method, headers, signal, body: new Blob(chunks) });
+}
+
+/**
+ * Gives up on the rest of a body. A cancelled body leaves its Node connection stuck for the next
+ * request, which can come from someone else behind a proxy. So on Node it is read and dropped.
+ */
+async function abandon(reader: ReadableStreamDefaultReader, onNode: boolean): Promise<void> {
+  try {
+    if (onNode) while (!(await reader.read()).done);
+    else await reader.cancel();
+  } catch {
+    // The client is gone; the rest of its body does not matter.
+  }
 }
 
 /**
@@ -48,6 +72,8 @@ export function createAuthMiddleware(
   return async (request, next) => {
     const path = new URL(request.url).pathname;
     if (path !== basePath && !path.startsWith(`${basePath}/`)) return next();
+    // Better Auth has no route for these methods, and a Request with them cannot be made.
+    if (/^(?:CONNECT|TRACE|TRACK)$/.test(request.method)) return next();
     return auth.handler(await limitBody(request, bodyLimit));
   };
 }

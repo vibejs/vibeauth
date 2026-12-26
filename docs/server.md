@@ -12,9 +12,11 @@ slash-delimited descendants are delegated; `/api/authentication` and `/api/auth-
 through. Unknown auth endpoints and unsupported methods receive Better Auth's own response.
 A request without a body is passed on as it is. A body is read into memory first, up to 1 MiB: a
 larger one gets 413 `BODY_TOO_LARGE`, even without a `content-length` header, and never reaches
-Better Auth. Change the limit with `createAuthMiddleware(auth, { bodyLimit: bytes })`. The original
-Response is returned: status, redirects, streams and multiple cookies remain Better Auth's
-responsibility. vibe.js adds its normal request ID and suppresses HEAD bodies.
+Better Auth. Change the limit with `createAuthMiddleware(auth, { bodyLimit: bytes })`. From vibe.js
+0.2 on, the `bodyLimit` of the application covers the auth path as well, so raise both.
+
+The original Response is returned: status, redirects, streams and multiple cookies remain Better
+Auth's responsibility. vibe.js adds its normal request ID and suppresses HEAD bodies.
 
 For a custom path, set Better Auth `basePath: '/identity'` and use the same middleware path.
 The adapter detects disagreement with an explicitly configured Better Auth path. Path segments use letters, digits, underscores or hyphens. Paths are
