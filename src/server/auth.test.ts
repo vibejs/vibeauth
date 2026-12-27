@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createClient } from '@usevibejs/contract';
 import { credentials, cookies, fixture, origin } from '../../test/fixture.ts';
 
@@ -199,10 +199,17 @@ describe('real Better Auth + VibeFactory.fetch', () => {
 
   it('limits the sign-ins of each client on its own', async () => {
     const f = await setup({ rateLimit: 1 });
+    const warn = vi.spyOn(console, 'warn').mockReturnValue();
+    let sent = 0;
     const signIn = async (ip: string) => {
       const request = new Request(`${origin}/api/auth/sign-in/email`, {
         method: 'POST',
-        headers: { origin, 'content-type': 'application/json' },
+        headers: {
+          origin,
+          'content-type': 'application/json',
+          // A client must not get a new limit with a new header.
+          'x-forwarded-for': `1.1.1.${++sent}`,
+        },
         body: JSON.stringify({ email: 'missing@example.test', password: 'invalid-password' }),
       });
       // The server puts the address of the connection on the request.
@@ -211,5 +218,6 @@ describe('real Better Auth + VibeFactory.fetch', () => {
     expect(await signIn('10.0.0.1')).toBe(401);
     expect(await signIn('10.0.0.2')).toBe(401);
     expect(await signIn('10.0.0.1')).toBe(429);
+    warn.mockRestore();
   });
 });

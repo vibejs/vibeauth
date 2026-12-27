@@ -35,8 +35,8 @@ try {
       type: 'module',
       dependencies: {
         '@usevibejs/auth': `file:./${tarball}`,
-        '@usevibejs/ui': '0.1.0',
-        '@usevibejs/server': '0.1.0',
+        '@usevibejs/ui': '0.2.0',
+        '@usevibejs/server': '0.2.0',
         'better-auth': '1.7.13',
         '@better-auth/passkey': '1.7.13',
       },

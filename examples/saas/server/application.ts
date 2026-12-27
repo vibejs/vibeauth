@@ -85,6 +85,7 @@ export function createSaasApplication({
   );
   return VibeFactory.create(AppModule, {
     basePath: '/api',
+    trustProxy: 'loopback',
     middleware: [createAuthMiddleware(auth)],
   });
 }

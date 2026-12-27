@@ -3,7 +3,12 @@ import { HttpError, type RequestContext } from '@usevibejs/server';
 import { getAuthSession, requireAuthSession } from './session.ts';
 import { allPolicies, createAuthGuard } from './guard.ts';
 
-const ctx = () => ({ req: new Request('https://example.test'), params: {} }) as RequestContext;
+const ctx = () =>
+  ({
+    req: new Request('https://example.test'),
+    params: {},
+    route: { def: { access: 'user' } },
+  }) as RequestContext;
 const identity = {
   user: { id: 'u', emailVerified: false },
   session: { id: 's', userId: 'u', expiresAt: new Date(Date.now() + 60000), token: 'never-expose' },

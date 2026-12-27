@@ -66,6 +66,28 @@ try {
       const privateResponse = await fetch(new URL('/api/account/profile', url));
       if (privateResponse.status !== 401)
         throw new Error(`${example} protected API accepted anonymous access.`);
+      // The client can write the first address. The proxy adds the second one.
+      const signIn = async (written: string, client: string) => {
+        const response = await fetch(new URL('/api/auth/sign-in/email', url), {
+          method: 'POST',
+          headers: {
+            origin,
+            'content-type': 'application/json',
+            'x-forwarded-for': `${written}, ${client}`,
+          },
+          body: JSON.stringify({ email: 'missing@example.test', password: 'wrong-password' }),
+        });
+        return response.status;
+      };
+      const statuses = [
+        await signIn('1.1.1.1', '192.0.2.1'),
+        await signIn('1.1.1.2', '192.0.2.1'),
+        await signIn('1.1.1.3', '192.0.2.1'),
+        await signIn('1.1.1.4', '192.0.2.1'),
+        await signIn('1.1.1.4', '192.0.2.2'),
+      ];
+      if (statuses.join() !== '401,401,401,429,401')
+        throw new Error(`${example} does not limit each client: ${statuses.join()}.`);
       console.info(
         `${example}: generated migration, production startup, handler and protected API passed.`,
       );

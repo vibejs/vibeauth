@@ -4,6 +4,7 @@ import * as v from 'valibot';
 const errors = { UNAUTHORIZED: 401, FORBIDDEN: 403 } as const;
 export const account = defineContract('/account', {
   profile: get('/profile', {
+    access: 'user',
     response: v.object({
       id: v.string(),
       name: v.string(),
@@ -13,6 +14,7 @@ export const account = defineContract('/account', {
     errors,
   }),
   sessions: get('/sessions', {
+    access: 'user',
     response: v.array(
       v.object({
         id: v.string(),
@@ -24,19 +26,29 @@ export const account = defineContract('/account', {
     ),
     errors,
   }),
-  revoke: post('/sessions/:id/revoke', { response: v.boolean(), errors }),
+  revoke: post('/sessions/:id/revoke', {
+    access: 'user',
+    invalidates: ['sessions'],
+    response: v.boolean(),
+    errors,
+  }),
 });
 export const workspace = defineContract('/workspaces', {
   projects: get('/:organizationId/projects', {
+    access: 'user',
     response: v.array(v.object({ id: v.string(), name: v.string() })),
     errors,
   }),
   createProject: post('/:organizationId/projects', {
+    access: 'user',
+    invalidates: ['projects'],
     body: v.object({ name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(100)) }),
     response: v.object({ id: v.string(), name: v.string() }),
     errors,
   }),
   updateProject: post('/:organizationId/projects/:id', {
+    access: 'user',
+    invalidates: ['projects'],
     body: v.object({ name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(100)) }),
     response: v.object({ id: v.string(), name: v.string() }),
     errors,

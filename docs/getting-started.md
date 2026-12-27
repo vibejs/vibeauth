@@ -1,12 +1,12 @@
 # Installation and quick start
 
-Use Node `^24.15.0 || >=26` and pnpm 11.18.0. Match the vibe.js runtime/compiler at 0.1.0.
+Use Node `^24.15.0 || >=26` and pnpm 11.18.0. Match the vibe.js runtime/compiler at 0.2.0.
 Better Auth 1.7.32 is the tested stable release. Install VibeAuth with Better Auth and the
 vibe.js peer for the entry you use.
 
 ```sh
-pnpm add @usevibejs/auth better-auth@1.7.32 @usevibejs/ui@0.1.0
-# Server applications also install @usevibejs/server@0.1.0.
+pnpm add @usevibejs/auth better-auth@1.7.32 @usevibejs/ui@0.2.0
+# Server applications also install @usevibejs/server@0.2.0.
 ```
 
 Create your Better Auth instance using the application's chosen database and email transport.
@@ -16,7 +16,11 @@ Better Auth configuration.
 
 ```ts
 // server/main.ts
-import { createAuthMiddleware, createMutationOriginGuard } from '@usevibejs/auth/server';
+import {
+  createAuthGuard,
+  createAuthMiddleware,
+  createMutationOriginGuard,
+} from '@usevibejs/auth/server';
 import { VibeFactory } from '@usevibejs/server';
 import { AppModule } from './app.module.ts';
 import { auth } from './auth.ts'; // Your Better Auth instance.
@@ -24,18 +28,21 @@ import { auth } from './auth.ts'; // Your Better Auth instance.
 const app = await VibeFactory.create(AppModule, {
   basePath: '/api',
   middleware: [createAuthMiddleware(auth)],
-  guards: [createMutationOriginGuard(['https://app.example.com'])],
+  guards: [createAuthGuard(auth), createMutationOriginGuard(['https://app.example.com'])],
 });
 await app.listen(3000);
 ```
 
 The middleware path is already `/api/auth`; the controller `basePath` is not prepended.
-Use `@UseGuards(createAuthGuard(auth))` on protected controllers and enforce resource policies there.
+`createAuthGuard` asks for a session on each route with `access: 'user'` in its contract. Enforce
+resource policies with `@UseGuards` on the handler.
 
 `createMutationOriginGuard` refuses each mutation that does not come from an origin in its list, so
 that another site cannot use the session of a visitor. List the origins of your UI, also the one in
-development. A webhook has no such origin: an app that receives webhooks puts this guard on its
-other controllers instead.
+development. A route with `access: 'public'`, such as a webhook, passes both guards.
+
+Behind a proxy, also set `trustProxy`, or all visitors share one sign-in limit. See
+[Production deployment](deployment).
 
 ```ts
 // ui/main.ts

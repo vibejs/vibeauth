@@ -6,17 +6,14 @@ export interface AuthHandler {
   options?: object;
 }
 
-/** A request of the vibe.js server, with the address of the connection. */
-interface ServerRequest extends Request {
-  readonly ip?: string;
-  readonly runtime?: { readonly name: string };
-}
+/** A request of the vibe.js server, with the address of the client. */
+type ServerRequest = Request & { readonly ip?: string };
 
 /**
  * The body of `request` in memory. Throws `HttpError` 413 past `limit` bytes, because Better Auth
  * reads the whole body of any anonymous request.
  */
-async function readBody(request: ServerRequest, limit: number): Promise<Blob | undefined> {
+async function readBody(request: Request, limit: number): Promise<Blob | undefined> {
   // Written this way round, a limit of NaN refuses requests instead of allowing every body.
   const fits = (size: number) => size <= limit;
   if (!fits(Number(request.headers.get('content-length')))) {
@@ -29,25 +26,13 @@ async function readBody(request: ServerRequest, limit: number): Promise<Blob | u
   for (let read = await reader.read(); !read.done; read = await reader.read()) {
     size += read.value.byteLength;
     if (!fits(size)) {
-      void abandon(reader, request.runtime?.name === 'node');
+      // The client may be gone; the rest of its body does not matter.
+      reader.cancel().catch(() => {});
       throw new HttpError(413, 'BODY_TOO_LARGE');
     }
     chunks.push(read.value);
   }
   return new Blob(chunks);
-}
-
-/**
- * Gives up on the rest of a body. A cancelled body leaves its Node connection stuck for the next
- * request, which can come from someone else behind a proxy. So on Node it is read and dropped.
- */
-async function abandon(reader: ReadableStreamDefaultReader, onNode: boolean): Promise<void> {
-  try {
-    if (onNode) while (!(await reader.read()).done);
-    else await reader.cancel();
-  } catch {
-    // The client is gone; the rest of its body does not matter.
-  }
 }
 
 /**
@@ -76,15 +61,23 @@ export function createAuthMiddleware(
       'Better Auth and middleware basePath must match.',
     );
   }
+  let warned = false;
   return async (request: ServerRequest, next) => {
     const path = new URL(request.url).pathname;
     if (path !== basePath && !path.startsWith(`${basePath}/`)) return next();
-    // Better Auth has no route for these methods, and a Request with them cannot be made.
-    if (/^(?:CONNECT|TRACE|TRACK)$/.test(request.method)) return next();
-    const { method, signal } = request;
+    const { method, signal, ip } = request;
     const headers = new Headers(request.headers);
-    // Better Auth limits sign-ins by the address in this header, and all clients without one together.
-    if (request.ip && !headers.has('x-forwarded-for')) headers.set('x-forwarded-for', request.ip);
+    if (ip) {
+      // With `trustProxy` the address is one of the header. A proxy does not write its own there.
+      if (!warned && headers.get('x-forwarded-for')?.includes(ip) === false) {
+        warned = true;
+        console.warn(
+          `[VIBEAUTH_PROXY_ADDRESS] A request has x-forwarded-for, but sign-ins are limited by ${ip}, the address of the connection. If that is your proxy, all visitors share one limit: name it in trustProxy of the app options.`,
+        );
+      }
+      // Better Auth limits sign-ins by the address in this header, which a client can write itself.
+      headers.set('x-forwarded-for', ip);
+    }
     const body = await readBody(request, bodyLimit);
     return auth.handler(new Request(request.url, { method, headers, signal, body }));
   };

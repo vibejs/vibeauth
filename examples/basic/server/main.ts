@@ -9,6 +9,7 @@ class AppModule {}
 Module({ controllers: [accountController(auth, config.trustedOrigins)] })(AppModule);
 const app = await VibeFactory.create(AppModule, {
   basePath: '/api',
+  trustProxy: 'loopback',
   middleware: [createAuthMiddleware(auth)],
 });
 app.enableShutdownHooks();

@@ -1,7 +1,7 @@
 # Verification and limits
 
 The exact tested baseline is Better Auth / official passkey / Drizzle adapter **1.7.32**,
-vibe.js **0.1.0**, Node **24.22.1**, pnpm **11.18.0**, Vitest **5.0.5**, and Chromium supplied
+vibe.js **0.2.0**, Node **24.22.1**, pnpm **11.18.0**, Vitest **5.0.5**, and Chromium supplied
 by Playwright **1.64.1**. Better Auth 1.7.32 was the stable npm dist-tag at selection time;
 1.8 beta was excluded. Compatibility outside the declared peer ranges is not promised.
 

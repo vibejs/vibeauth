@@ -12,12 +12,12 @@ slash-delimited descendants are delegated; `/api/authentication` and `/api/auth-
 through. Unknown auth endpoints and unsupported methods receive Better Auth's own response.
 A body is read into memory first, up to 1 MiB: a larger one gets 413 `BODY_TOO_LARGE`, even without
 a `content-length` header, and never reaches Better Auth. Change the limit with
-`createAuthMiddleware(auth, { bodyLimit: bytes })`. From vibe.js 0.2 on, the `bodyLimit` of the
-application covers the auth path as well, so raise both.
+`createAuthMiddleware(auth, { bodyLimit: bytes })`. The `bodyLimit` of the app options
+covers the auth path as well, so raise both.
 
-Better Auth limits sign-ins by the address in `x-forwarded-for`. A request without this header gets
-the address of its connection, so that clients do not share one limit. See
-[Production deployment](deployment) for servers behind a proxy.
+Better Auth limits sign-ins by the address in `x-forwarded-for`, which a client can write itself. The
+middleware replaces it with the address that the vibe.js server trusts. Behind a proxy, that needs
+`trustProxy` in the app options: see [Production deployment](deployment).
 
 The original Response is returned: status, redirects, streams and multiple cookies remain Better
 Auth's responsibility. vibe.js adds its normal request ID and suppresses HEAD bodies.
@@ -66,6 +66,19 @@ A boolean `false` is not used for anonymous requests because vibe.js maps it to 
 Combining optional authentication with a restriction still requires an authenticated session.
 `allPolicies(...)` requires every supplied policy to grant access, and at least one policy.
 
+A route with `access: 'user'` in its contract needs one of these guards on the handler, on the
+controller or in `guards` of the app options. Otherwise the server does not start. `Optional` lets
+everyone pass, so it does not count. To grant another access, name it in a subclass:
+
+```ts
+class AdminGuard extends createAuthGuard(auth, { policy: ({ user }) => user.role === 'admin' }) {
+  static readonly access = 'admin';
+}
+```
+
+The contract decides who may call a route. With `access: 'public'` everyone may, so the guards let
+the request pass, also a guard with a `policy`.
+
 Use vibe.js `token<typeof auth>('Auth')` and `{ provide: Auth, useValue: auth }` when application
 services need DI. Field-initialize `inject(Auth)` in providers; do not use global mutable auth
 state or constructor metadata. VibeAuth does not augment RequestState globally: each app can
@@ -78,4 +91,5 @@ apply `createMutationOriginGuard([externalOrigin])` after the authentication gua
 account example. It allows GET/HEAD/OPTIONS and requires an exact Origin for unsafe methods.
 This is an application request policy, not a replacement for Better Auth's protocol CSRF
 checks. Non-browser mutation clients must send that configured Origin explicitly. Never use
-GET for application mutations.
+GET for application mutations. A route with `access: 'public'`, such as a webhook, passes: it has no
+session to protect.

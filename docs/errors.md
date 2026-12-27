@@ -1,6 +1,7 @@
 # Error codes
 
 A wrong setup throws an `AuthError`. Its message starts with the code, which is also in `error.code`.
+`vibejs explain <code>` prints the same text as this page.
 
 ## `VIBEAUTH_CONTEXT`
 
@@ -35,6 +36,14 @@ The `basePath` of `createAuthMiddleware()` or of Better Auth is not a path that 
 The `basePath` of `createAuthMiddleware()` is not the `basePath` of Better Auth.
 
 - Leave out `basePath` in `createAuthMiddleware()`. It then uses the one of Better Auth.
+
+## `VIBEAUTH_PROXY_ADDRESS`
+
+A request has the header `x-forwarded-for`, but Better Auth limits sign-ins by the address of the connection. The middleware prints this warning once.
+
+- Behind a proxy, name it in `trustProxy` of the app options, such as `trustProxy: ['10.0.0.2']`. Without it, all visitors share one limit.
+- Without a proxy, ignore the warning: a client wrote the header itself.
+- When Better Auth reads the address from another header, which you named in `advanced.ipAddress.ipAddressHeaders`, ignore the warning.
 
 ## `VIBEAUTH_SCOPE`
 

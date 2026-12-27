@@ -8,6 +8,7 @@ import { defineContract, get } from '@usevibejs/contract';
 import * as v from 'valibot';
 export const account = defineContract('/account', {
   profile: get('/profile', {
+    access: 'user',
     response: v.object({ id: v.string(), name: v.string() }),
     errors: { UNAUTHORIZED: 401, FORBIDDEN: 403 },
   }),

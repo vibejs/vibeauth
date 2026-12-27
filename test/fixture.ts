@@ -86,12 +86,13 @@ export async function fixture(
   await (await getMigrations(auth.options)).runMigrations();
   const routes = defineContract('/private', {
     profile: get('/profile', {
+      access: 'user',
       response: v.object({ id: v.string(), name: v.string() }),
       errors: { UNAUTHORIZED: 401, FORBIDDEN: 403 },
     }),
-    optional: get('/optional', { response: v.boolean() }),
-    verified: get('/verified', { response: v.boolean() }),
-    owner: post('/:id', { response: v.boolean() }),
+    optional: get('/optional', { access: 'public', response: v.boolean() }),
+    verified: get('/verified', { access: 'user', response: v.boolean() }),
+    owner: post('/:id', { access: 'user', invalidates: [], response: v.boolean() }),
   });
   const Guard = createAuthGuard(auth);
   const Verified = createAuthGuard(auth, { verifiedEmail: true });

@@ -1,7 +1,7 @@
 import { Agent, request as send } from 'node:http';
 // oxlint-disable typescript/no-extraneous-class -- vibe.js modules are plain classes registered with Module.
 import { expect, it, vi } from 'vitest';
-import { Module, VibeFactory } from '@usevibejs/server';
+import { Module, VibeFactory, type AppOptions } from '@usevibejs/server';
 import { createAuthMiddleware } from './middleware.ts';
 
 it('forwards every method, request body, response streams, query, redirects and distinct cookies', async () => {
@@ -120,7 +120,9 @@ it('stops reading a body past the limit, before Better Auth sees the request', a
   const url = 'https://example.test/api/auth/sign-in/email';
 
   const middleware = createAuthMiddleware({ handler });
-  const cancelled = vi.fn();
+  const cancelled = vi.fn(() => {
+    throw new Error('The client is gone.');
+  });
   const large = new Request(url, streamed(32 * 1024 * 1024, cancelled));
   await expect(middleware(large, next)).rejects.toMatchObject(tooLarge);
   expect(cancelled).toHaveBeenCalledOnce();
@@ -198,19 +200,32 @@ it('leaves the connection usable after a refused body, and TRACE to the applicat
   }
 });
 
-it('tells Better Auth the address of the connection when no proxy does', async () => {
+it('tells Better Auth the address that the server trusts', async () => {
   class Root {}
   Module({})(Root);
+  const warn = vi.spyOn(console, 'warn').mockReturnValue();
   const handler = async ({ headers }: Request) => new Response(headers.get('x-forwarded-for'));
-  const app = await VibeFactory.create(Root, { middleware: [createAuthMiddleware({ handler })] });
-  try {
-    const { url } = await app.listen(0, '127.0.0.1');
-    const target = new URL('/api/auth/sign-in/email', url);
-    const seen = async (init?: RequestInit) => (await fetch(target, init)).text();
-    expect(await seen()).toBe('127.0.0.1');
-    expect(await seen({ method: 'POST', body: '{}' })).toBe('127.0.0.1');
-    expect(await seen({ headers: { 'x-forwarded-for': '1.1.1.1' } })).toBe('1.1.1.1');
-  } finally {
-    await app.close();
-  }
+  /** What Better Auth gets for each value of the header. */
+  const seen = async (options: AppOptions, ...sent: (string | undefined)[]) => {
+    const middleware = [createAuthMiddleware({ handler })];
+    const app = await VibeFactory.create(Root, { ...options, middleware });
+    try {
+      const { url } = await app.listen(0, '127.0.0.1');
+      const target = new URL('/api/auth/sign-in/email', url);
+      const answers = sent.map(async (value) => {
+        const headers = new Headers(value === undefined ? {} : { 'x-forwarded-for': value });
+        return (await fetch(target, { method: 'POST', body: '{}', headers })).text();
+      });
+      return await Promise.all(answers);
+    } finally {
+      await app.close();
+    }
+  };
+  const proxied = await seen({ trustProxy: 'loopback' }, '1.1.1.1', '9.9.9.9, 2.2.2.2');
+  expect(proxied).toEqual(['1.1.1.1', '2.2.2.2']);
+  expect(warn).not.toHaveBeenCalled();
+  // Without a trusted proxy a client can write the header itself.
+  expect(await seen({}, undefined, '1.1.1.1', '2.2.2.2')).toEqual(Array(3).fill('127.0.0.1'));
+  expect(warn.mock.calls).toEqual([[expect.stringContaining('[VIBEAUTH_PROXY_ADDRESS]')]]);
+  warn.mockRestore();
 });

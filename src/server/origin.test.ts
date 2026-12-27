@@ -4,9 +4,10 @@ import { createMutationOriginGuard } from './origin.ts';
 
 it('rejects unsafe business requests without an exact trusted Origin', () => {
   const guard = new (createMutationOriginGuard(['https://app.example.test']))();
-  const ctx = (method: string, origin?: string) =>
+  const ctx = (method: string, origin?: string, access = 'user') =>
     ({
       req: new Request('https://app.example.test', { method, headers: origin ? { origin } : {} }),
+      route: { def: { access } },
     }) as RequestContext;
   for (const method of ['GET', 'HEAD', 'OPTIONS'])
     expect(guard.canActivate(ctx(method))).toBe(true);
@@ -18,6 +19,8 @@ it('rejects unsafe business requests without an exact trusted Origin', () => {
   ])
     expect(() => guard.canActivate(ctx('POST', origin))).toThrow('Request origin rejected.');
   expect(guard.canActivate(ctx('POST', 'https://app.example.test'))).toBe(true);
+  // For example a webhook: there is no session to protect.
+  expect(guard.canActivate(ctx('POST', undefined, 'public'))).toBe(true);
   for (const origins of [
     [],
     ['*'],

@@ -27,9 +27,9 @@ inference-preserving `useAuth()`. Operations and plugin extensions stay under `c
 | `createAuthMiddleware(auth, { basePath?, bodyLimit? }?)` | vibe.js Fetch middleware; absolute path, defaults to configured Better Auth path or `/api/auth`; bodies past `bodyLimit` (1 MiB) get 413 |
 | `getAuthSession(auth, ctx, { fresh? }?)`                 | Request-scoped inferred safe context; optional fresh validation                                                                          |
 | `requireAuthSession(auth, ctx)`                          | Authenticated context or explicit 401                                                                                                    |
-| `createAuthGuard(auth, options?)`                        | No-argument CanActivate class for UseGuards/global guards                                                                                |
+| `createAuthGuard(auth, options?)`                        | No-argument CanActivate class for UseGuards/global guards, which grants `user`; routes with `access: 'public'` pass                      |
 | `allPolicies(...policies)`                               | Every explicit policy must grant access                                                                                                  |
-| `createMutationOriginGuard(origins)`                     | Exact-origin guard for business mutations; safe methods pass                                                                             |
+| `createMutationOriginGuard(origins)`                     | Exact-origin guard for business mutations; safe methods and routes with `access: 'public'` pass                                          |
 | `AuthHandler`, `SessionSource`, `AuthContext`            | Structural handler/source and discriminated safe request types                                                                           |
 | `AuthGuardOptions`, `AuthPolicy`, `AuthenticatedContext` | Typed guard and policy contracts                                                                                                         |
 

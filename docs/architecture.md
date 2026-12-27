@@ -27,6 +27,6 @@ partitioned again by auth instance. Tokens are omitted from adapter contexts. Be
 native client and server APIs remain available for operations that require them.
 
 vibe.js public APIs were verified against the local source, contracts, decisions and installed
-0.1.0 package. No runtime adapter imports `@usevibejs/ui/internal`. Compiler-produced `.vibe`
-modules use the compiler's normal internal ABI. vibe.js 0.1 is client-rendered; SSR is not
-advertised. See decision 0001 in this repository.
+0.2.0 package. No runtime adapter imports `@usevibejs/ui/internal`. Compiler-produced `.vibe`
+modules use the compiler's normal internal ABI. Use with the server rendering of vibe.js is not
+tested. See decision 0001 in this repository.

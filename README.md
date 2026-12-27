@@ -7,7 +7,7 @@ fine-grained reactivity, dependency injection, router guards and typed business 
 owns passwords, cookies, sessions, OAuth and authentication plugins. VibeAuth does not create
 another authentication engine.
 
-The tested baseline is Better Auth **1.7.32**, vibe.js **0.1.0**, and Node **24.22.1**.
+The tested baseline is Better Auth **1.7.32**, vibe.js **0.2.0**, and Node **24.22.1**.
 There is no claim of an independent security audit.
 
 ## Install
@@ -24,7 +24,11 @@ the entries that use them.
 
 ```ts
 // server/main.ts
-import { createAuthMiddleware, createMutationOriginGuard } from '@usevibejs/auth/server';
+import {
+  createAuthGuard,
+  createAuthMiddleware,
+  createMutationOriginGuard,
+} from '@usevibejs/auth/server';
 import { VibeFactory } from '@usevibejs/server';
 import { AppModule } from './app.module.ts';
 import { auth } from './auth.ts'; // Your Better Auth instance.
@@ -32,18 +36,20 @@ import { auth } from './auth.ts'; // Your Better Auth instance.
 const app = await VibeFactory.create(AppModule, {
   basePath: '/api',
   middleware: [createAuthMiddleware(auth)],
-  guards: [createMutationOriginGuard(['https://app.example.com'])],
+  guards: [createAuthGuard(auth), createMutationOriginGuard(['https://app.example.com'])],
 });
 await app.listen(3000);
 ```
 
-Better Auth answers all requests below `/api/auth`. Put `@UseGuards(createAuthGuard(auth))` on each
-controller that needs a session.
+Better Auth answers all requests below `/api/auth`. `createAuthGuard` asks for a session on each route
+with `access: 'user'` in its contract.
 
 `createMutationOriginGuard` refuses each mutation that does not come from an origin in its list, so
 that another site cannot use the session of a visitor. List the origins of your UI, also the one in
-development. A webhook has no such origin: an app that receives webhooks puts this guard on its
-other controllers instead.
+development. A route with `access: 'public'`, such as a webhook, passes both guards.
+
+Behind a proxy, also set `trustProxy`, or all visitors share one sign-in limit. See
+[Production deployment](docs/deployment.md).
 
 ```ts
 // ui/main.ts

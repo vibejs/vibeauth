@@ -16,11 +16,11 @@ catalog:
   tailwindcss: 4.3.3
   '@usevibejs/form': 0.1.0
   '@usevibejs/query': 0.1.0
-  '@usevibejs/ui': 0.1.0
-  '@usevibejs/server': 0.1.0
-  '@usevibejs/contract': 0.1.0
-  '@usevibejs/compiler': 0.1.0
-  '@usevibejs/language-tools': 0.1.0
+  '@usevibejs/ui': 0.2.0
+  '@usevibejs/server': 0.2.0
+  '@usevibejs/contract': 0.2.0
+  '@usevibejs/compiler': 0.2.0
+  '@usevibejs/language-tools': 0.2.0
   better-auth: 1.7.32
   '@better-auth/passkey': 1.7.32
   auth: 1.7.32
@@ -41,8 +41,14 @@ catalog:
   valibot: 1.5.0
 catalogs:
   ts-next:
-    typescript: 7.1.0-dev.20261015.1
+    typescript: 7.1.2
 minimumReleaseAgeExclude:
+  - '@usevibejs/compiler@0.2.0'
+  - '@usevibejs/contract@0.2.0'
+  - '@usevibejs/errors@0.2.0'
+  - '@usevibejs/language-tools@0.2.0'
+  - '@usevibejs/server@0.2.0'
+  - '@usevibejs/ui@0.2.0'
   - '@usevibejs/form@0.1.0'
   - '@usevibejs/query@0.1.0'
 overrides:

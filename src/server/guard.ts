@@ -1,4 +1,9 @@
-import { HttpError, type CanActivate, type RequestContext } from '@usevibejs/server';
+import {
+  HttpError,
+  type CanActivate,
+  type GuardClass,
+  type RequestContext,
+} from '@usevibejs/server';
 import { AuthError } from '../shared/errors.ts';
 import type { SessionData } from '../shared/types.ts';
 import { getAuthSession, type AuthContext, type SessionSource } from './session.ts';
@@ -20,16 +25,23 @@ export interface AuthGuardOptions<S extends SessionData> {
   policy?: AuthPolicy<S>;
 }
 
-/** Pass the returned class to UseGuards or AppOptions.guards. */
+/**
+ * Pass the returned class to UseGuards or AppOptions.guards. It grants the access `user`. A route
+ * with `access: 'public'` passes, because its contract says that everyone may call it.
+ */
 export function createAuthGuard<S extends SessionData>(
   auth: SessionSource<S>,
   options: AuthGuardOptions<S> = {},
-): new () => CanActivate {
+): GuardClass {
+  const optional = options.optional && !options.verifiedEmail && !options.policy;
   return class AuthGuard implements CanActivate {
+    static readonly access: string | readonly string[] = optional ? [] : 'user';
+
     async canActivate(ctx: RequestContext): Promise<boolean> {
+      if (ctx.route.def.access === 'public' && !optional) return true;
       const identity = await getAuthSession(auth, ctx);
       if (!identity.authenticated) {
-        if (options.optional && !options.verifiedEmail && !options.policy) return true;
+        if (optional) return true;
         throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required.');
       }
       if (
