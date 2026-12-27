@@ -23,26 +23,39 @@ the entries that use them.
 ## Quick start
 
 ```ts
-// Server: auth is your configured Better Auth instance.
+// server/main.ts
+import { createAuthMiddleware, createMutationOriginGuard } from '@usevibejs/auth/server';
 import { VibeFactory } from '@usevibejs/server';
-import { createAuthMiddleware, createAuthGuard } from '@usevibejs/auth/server';
-const Authenticated = createAuthGuard(auth);
+import { AppModule } from './app.module.ts';
+import { auth } from './auth.ts'; // Your Better Auth instance.
+
 const app = await VibeFactory.create(AppModule, {
   basePath: '/api',
   middleware: [createAuthMiddleware(auth)],
+  guards: [createMutationOriginGuard(['https://app.example.com'])],
 });
-// Apply @UseGuards(Authenticated) to protected business controllers.
+await app.listen(3000);
 ```
 
+Better Auth answers all requests below `/api/auth`. Put `@UseGuards(createAuthGuard(auth))` on each
+controller that needs a session.
+
+`createMutationOriginGuard` refuses each mutation that does not come from an origin in its list, so
+that another site cannot use the session of a visitor. List the origins of your UI, also the one in
+development. A webhook has no such origin: an app that receives webhooks puts this guard on its
+other controllers instead.
+
 ```ts
-// Browser
+// ui/main.ts
+import { createAuthPlugin, createVibeAuthClient } from '@usevibejs/auth';
 import { createApp } from '@usevibejs/ui';
-import { createVibeAuthClient, createAuthPlugin } from '@usevibejs/auth';
-const auth = createVibeAuthClient();
-createApp(App).use(createAuthPlugin(auth)).mount('#app');
-// In component setup: const state = auth.useAuth()
-// state.user.value / state.status.value / state.client.signIn.email(...)
+import App from './App.vibe';
+
+createApp(App).use(createAuthPlugin(createVibeAuthClient())).mount('#app');
 ```
+
+In the setup of a component, `const { user, status, client } = useAuth()` gives the reactive state
+and the Better Auth client, for example `client.signIn.email({ email, password })`.
 
 ## Entries
 
@@ -64,7 +77,7 @@ VibeQuery are optional example integrations.
 - [Verification](docs/verification.md)
 
 Build the searchable, responsive documentation website with `pnpm docs:build`.
-The [delivery report](DELIVERY.md) records the implemented scope, measured checks and limitations.
+The [delivery report](https://github.com/vibejs/vibeauth/blob/main/DELIVERY.md) records the implemented scope, measured checks and limitations.
 
 ## Local development
 

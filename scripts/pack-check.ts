@@ -24,8 +24,7 @@ try {
     .filter(Boolean);
   if (
     files.some(
-      (file) =>
-        !/^package\/(dist\/|package.json$|LICENSE$|THIRD-PARTY-NOTICES.md$|README.md$)/.test(file),
+      (file) => !/^package\/(dist\/|docs\/.+\.md$|package.json$|[A-Z-]+\.md$|LICENSE$)/.test(file),
     )
   )
     throw new Error('Unexpected package file.');

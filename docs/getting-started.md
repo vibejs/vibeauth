@@ -15,26 +15,38 @@ shows the complete SQLite setup. The adapter receives that instance; it does not
 Better Auth configuration.
 
 ```ts
-import { createAuthMiddleware, createAuthGuard } from '@usevibejs/auth/server';
+// server/main.ts
+import { createAuthMiddleware, createMutationOriginGuard } from '@usevibejs/auth/server';
 import { VibeFactory } from '@usevibejs/server';
-const Authenticated = createAuthGuard(auth);
+import { AppModule } from './app.module.ts';
+import { auth } from './auth.ts'; // Your Better Auth instance.
+
 const app = await VibeFactory.create(AppModule, {
   basePath: '/api',
   middleware: [createAuthMiddleware(auth)],
+  guards: [createMutationOriginGuard(['https://app.example.com'])],
 });
+await app.listen(3000);
 ```
 
 The middleware path is already `/api/auth`; the controller `basePath` is not prepended.
-Use `@UseGuards(Authenticated)` on protected controllers and enforce resource policies there.
+Use `@UseGuards(createAuthGuard(auth))` on protected controllers and enforce resource policies there.
+
+`createMutationOriginGuard` refuses each mutation that does not come from an origin in its list, so
+that another site cannot use the session of a visitor. List the origins of your UI, also the one in
+development. A webhook has no such origin: an app that receives webhooks puts this guard on its
+other controllers instead.
 
 ```ts
-import { createVibeAuthClient, createAuthPlugin } from '@usevibejs/auth';
+// ui/main.ts
+import { createAuthPlugin, createVibeAuthClient } from '@usevibejs/auth';
 import { createApp } from '@usevibejs/ui';
-const auth = createVibeAuthClient();
-createApp(App).use(createAuthPlugin(auth)).mount('#app');
+import App from './App.vibe';
+
+createApp(App).use(createAuthPlugin(createVibeAuthClient())).mount('#app');
 ```
 
-Inside `.vibe` setup, call `const state = auth.useAuth()`. Read `state.user.value` and
+Inside `.vibe` setup, call `const state = useAuth()`. Read `state.user.value` and
 `state.status.value`, and call `state.client.signIn.email({ email, password })`. Better Auth
 operations return typed `{ data, error }` results. Keep pending UI until initial validation
 resolves. [Client guide](client).
