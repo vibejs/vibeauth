@@ -18,3 +18,4 @@ playwright-report/
 .vitest/
 .tsbuild/
 .pnpm-store/
+examples/basic/.docs/

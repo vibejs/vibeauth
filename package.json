@@ -21,6 +21,8 @@
   },
   "files": [
     "dist",
+    "docs/**/*.md",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md"
@@ -46,7 +48,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && node scripts/check-docs.ts",
     "lint": "oxlint --deny-warnings",
     "fmt": "oxfmt && node scripts/format-vibe.ts --write",
     "test": "vitest run --project node --project dom",
