@@ -196,4 +196,20 @@ describe('real Better Auth + VibeFactory.fetch', () => {
     expect((await limited.request('/api/auth/sign-in/email', invalid)).status).toBe(401);
     expect((await limited.request('/api/auth/sign-in/email', invalid)).status).toBe(429);
   });
+
+  it('limits the sign-ins of each client on its own', async () => {
+    const f = await setup({ rateLimit: 1 });
+    const signIn = async (ip: string) => {
+      const request = new Request(`${origin}/api/auth/sign-in/email`, {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'missing@example.test', password: 'invalid-password' }),
+      });
+      // The server puts the address of the connection on the request.
+      return (await f.app.fetch(Object.assign(request, { ip }))).status;
+    };
+    expect(await signIn('10.0.0.1')).toBe(401);
+    expect(await signIn('10.0.0.2')).toBe(401);
+    expect(await signIn('10.0.0.1')).toBe(429);
+  });
 });

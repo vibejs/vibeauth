@@ -11,6 +11,11 @@ external origin. Forward method, URL, query, body, Cookie and distinct Set-Cooki
 do not rewrite the auth base path twice or buffer response streams unnecessarily. Configure
 trusted proxy headers only for proxies you actually control. Restrict direct backend access.
 
+Better Auth limits sign-ins by the address in `x-forwarded-for`, which a client can also write
+itself. Make the proxy overwrite the header, or list the proxy in `advanced.ipAddress.trustedProxies`
+of Better Auth when it appends to the header. A server that clients reach directly cannot tell a
+forged header from a real one: a client that changes it gets a new limit each time.
+
 Apply reviewed migrations separately, including all enabled plugins and the database limiter.
 Never run a destructive or unknown migration automatically on app startup. Rehearse recovery
 from a database backup. Test multi-instance revocation and rate-limit storage behavior before
