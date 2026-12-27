@@ -10,10 +10,14 @@ const app = await VibeFactory.create(AppModule, {
 Mount before middleware that reads bodies or requires authentication. `/api/auth` and its
 slash-delimited descendants are delegated; `/api/authentication` and `/api/auth-extra` pass
 through. Unknown auth endpoints and unsupported methods receive Better Auth's own response.
-A request without a body is passed on as it is. A body is read into memory first, up to 1 MiB: a
-larger one gets 413 `BODY_TOO_LARGE`, even without a `content-length` header, and never reaches
-Better Auth. Change the limit with `createAuthMiddleware(auth, { bodyLimit: bytes })`. From vibe.js
-0.2 on, the `bodyLimit` of the application covers the auth path as well, so raise both.
+A body is read into memory first, up to 1 MiB: a larger one gets 413 `BODY_TOO_LARGE`, even without
+a `content-length` header, and never reaches Better Auth. Change the limit with
+`createAuthMiddleware(auth, { bodyLimit: bytes })`. From vibe.js 0.2 on, the `bodyLimit` of the
+application covers the auth path as well, so raise both.
+
+Better Auth limits sign-ins by the address in `x-forwarded-for`. A request without this header gets
+the address of its connection, so that clients do not share one limit. See
+[Production deployment](deployment) for servers behind a proxy.
 
 The original Response is returned: status, redirects, streams and multiple cookies remain Better
 Auth's responsibility. vibe.js adds its normal request ID and suppresses HEAD bodies.

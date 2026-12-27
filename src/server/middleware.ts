@@ -6,20 +6,23 @@ export interface AuthHandler {
   options?: object;
 }
 
+/** A request of the vibe.js server, with the address of the connection. */
+interface ServerRequest extends Request {
+  readonly ip?: string;
+  readonly runtime?: { readonly name: string };
+}
+
 /**
- * `request` with its body in memory. Throws `HttpError` 413 past `limit` bytes, because Better Auth
+ * The body of `request` in memory. Throws `HttpError` 413 past `limit` bytes, because Better Auth
  * reads the whole body of any anonymous request.
  */
-async function limitBody(
-  request: Request & { readonly runtime?: { readonly name: string } },
-  limit: number,
-): Promise<Request> {
+async function readBody(request: ServerRequest, limit: number): Promise<Blob | undefined> {
   // Written this way round, a limit of NaN refuses requests instead of allowing every body.
   const fits = (size: number) => size <= limit;
   if (!fits(Number(request.headers.get('content-length')))) {
     throw new HttpError(413, 'BODY_TOO_LARGE');
   }
-  if (!request.body) return request;
+  if (!request.body) return undefined;
   const reader = request.body.getReader();
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   let size = 0;
@@ -31,8 +34,7 @@ async function limitBody(
     }
     chunks.push(read.value);
   }
-  const { method, headers, signal } = request;
-  return new Request(request.url, { method, headers, signal, body: new Blob(chunks) });
+  return new Blob(chunks);
 }
 
 /**
@@ -74,11 +76,16 @@ export function createAuthMiddleware(
       'Better Auth and middleware basePath must match.',
     );
   }
-  return async (request, next) => {
+  return async (request: ServerRequest, next) => {
     const path = new URL(request.url).pathname;
     if (path !== basePath && !path.startsWith(`${basePath}/`)) return next();
     // Better Auth has no route for these methods, and a Request with them cannot be made.
     if (/^(?:CONNECT|TRACE|TRACK)$/.test(request.method)) return next();
-    return auth.handler(await limitBody(request, bodyLimit));
+    const { method, signal } = request;
+    const headers = new Headers(request.headers);
+    // Better Auth limits sign-ins by the address in this header, and all clients without one together.
+    if (request.ip && !headers.has('x-forwarded-for')) headers.set('x-forwarded-for', request.ip);
+    const body = await readBody(request, bodyLimit);
+    return auth.handler(new Request(request.url, { method, headers, signal, body }));
   };
 }
