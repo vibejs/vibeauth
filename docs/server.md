@@ -91,5 +91,7 @@ apply `createMutationOriginGuard([externalOrigin])` after the authentication gua
 account example. It allows GET/HEAD/OPTIONS and requires an exact Origin for unsafe methods.
 This is an application request policy, not a replacement for Better Auth's protocol CSRF
 checks. Non-browser mutation clients must send that configured Origin explicitly. Never use
-GET for application mutations. A route with `access: 'public'`, such as a webhook, passes: it has no
-session to protect.
+GET for application mutations.
+
+A route with `access: 'public'`, such as a webhook, passes. When its handler uses an optional session,
+only the `SameSite=Lax` attribute of the session cookie protects it from mutations of another site.

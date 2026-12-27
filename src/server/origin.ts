@@ -4,7 +4,7 @@ import { AuthError } from '../shared/errors.ts';
 /**
  * Origin enforcement for cookie-authenticated BUSINESS mutations. Better Auth protects its
  * own endpoints. Install after handler middleware so protocol callbacks keep their own checks.
- * A route with `access: 'public'`, such as a webhook, passes: it has no session to protect.
+ * A route with `access: 'public'`, such as a webhook, passes.
  */
 export function createMutationOriginGuard(origins: readonly string[]): new () => CanActivate {
   if (

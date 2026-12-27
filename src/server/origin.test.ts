@@ -19,7 +19,7 @@ it('rejects unsafe business requests without an exact trusted Origin', () => {
   ])
     expect(() => guard.canActivate(ctx('POST', origin))).toThrow('Request origin rejected.');
   expect(guard.canActivate(ctx('POST', 'https://app.example.test'))).toBe(true);
-  // For example a webhook: there is no session to protect.
+  // For example a webhook, which another server calls.
   expect(guard.canActivate(ctx('POST', undefined, 'public'))).toBe(true);
   for (const origins of [
     [],
