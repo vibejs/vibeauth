@@ -45,6 +45,6 @@ async native guard with path-only redirects, compatible with typed routers.
 `AuthRouteGuardOptions` types policy configuration. `safeReturnURL(value, fallback?)`
 returns a validated local path or sanitized fallback.
 
-Errors prefixed `VIBEAUTH_` describe adapter configuration/lifecycle misuse: invalid/mismatched
-paths, invalid origins, missing scope or missing injection. Credential errors remain native
-Better Auth results, and protected business HTTP errors remain vibe.js problem responses.
+A wrong setup throws an `AuthError`, which both main entries export. Its `code` is one of the
+[error codes](errors). Credential errors remain native Better Auth results, and protected business
+HTTP errors remain vibe.js problem responses.

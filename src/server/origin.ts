@@ -1,4 +1,5 @@
 import { HttpError, type CanActivate, type RequestContext } from '@usevibejs/server';
+import { AuthError } from '../shared/errors.ts';
 
 /**
  * Origin enforcement for cookie-authenticated BUSINESS mutations. Better Auth protects its
@@ -20,7 +21,7 @@ export function createMutationOriginGuard(origins: readonly string[]): new () =>
       }
     })
   )
-    throw new Error('VIBEAUTH_ORIGINS: Provide exact canonical HTTP(S) origins.');
+    throw new AuthError('VIBEAUTH_ORIGINS', 'Provide exact canonical HTTP(S) origins.');
   const allowed = new Set(origins);
   return class MutationOriginGuard implements CanActivate {
     canActivate(ctx: RequestContext): boolean {
