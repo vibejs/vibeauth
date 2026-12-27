@@ -25,5 +25,7 @@ it('rejects unsafe business requests without an exact trusted Origin', () => {
     ['https://example.test/'],
     ['data:text/plain,a'],
   ])
-    expect(() => createMutationOriginGuard(origins)).toThrow('VIBEAUTH_ORIGINS');
+    expect(() => createMutationOriginGuard(origins)).toThrow(
+      expect.objectContaining({ code: 'VIBEAUTH_ORIGINS' }),
+    );
 });

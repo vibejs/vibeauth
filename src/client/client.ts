@@ -16,6 +16,7 @@ import {
   type BetterFetchError,
   type SessionQueryParams,
 } from 'better-auth/client';
+import { AuthError } from '../shared/errors.ts';
 import {
   sanitizeSession,
   type AuthStatus,
@@ -162,7 +163,10 @@ export function createVibeAuthClient<const O extends BetterAuthClientOptions = {
     },
     useAuth() {
       if (!getCurrentScope())
-        throw new Error('VIBEAUTH_SCOPE: useAuth requires a component setup or effect scope.');
+        throw new AuthError(
+          'VIBEAUTH_SCOPE',
+          'useAuth requires a component setup or effect scope.',
+        );
       onScopeDispose(auth.mount());
       return auth;
     },

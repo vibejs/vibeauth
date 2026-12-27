@@ -1,4 +1,5 @@
 import { HttpError, type CanActivate, type RequestContext } from '@usevibejs/server';
+import { AuthError } from '../shared/errors.ts';
 import type { SessionData } from '../shared/types.ts';
 import { getAuthSession, type AuthContext, type SessionSource } from './session.ts';
 
@@ -42,8 +43,10 @@ export function createAuthGuard<S extends SessionData>(
   };
 }
 
-/** Compose explicit resource/action policies. All policies must grant access. */
+/** Compose explicit resource/action policies. All policies must grant access; one is required. */
 export function allPolicies<S extends SessionData>(...policies: AuthPolicy<S>[]): AuthPolicy<S> {
+  if (!policies.length)
+    throw new AuthError('VIBEAUTH_NO_POLICY', 'allPolicies() without a policy would grant access.');
   return async (auth, ctx) => {
     for (const policy of policies) if (!(await policy(auth, ctx))) return false;
     return true;

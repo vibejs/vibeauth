@@ -93,11 +93,11 @@ it('does not capture unrelated prefixes and validates configured absolute base p
     'auth',
   );
   expect(() => createAuthMiddleware({ handler }, { basePath: '/bad/' })).toThrow(
-    'VIBEAUTH_INVALID_PATH',
+    expect.objectContaining({ code: 'VIBEAUTH_INVALID_PATH' }),
   );
   expect(() =>
     createAuthMiddleware({ handler, options: { basePath: '/one' } }, { basePath: '/two' }),
-  ).toThrow('VIBEAUTH_PATH_MISMATCH');
+  ).toThrow(expect.objectContaining({ code: 'VIBEAUTH_PATH_MISMATCH' }));
 });
 
 /** A body of `size` bytes in 64 KiB chunks, so the request carries no content-length. */

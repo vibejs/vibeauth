@@ -12,5 +12,6 @@ export {
   type AuthPolicy,
   type AuthenticatedContext,
 } from './server/guard.ts';
+export { AuthError, type AuthErrorCode } from './shared/errors.ts';
 export type { SafeSession, SessionData } from './shared/types.ts';
 export { createMutationOriginGuard } from './server/origin.ts';

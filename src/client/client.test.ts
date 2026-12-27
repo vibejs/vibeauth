@@ -99,7 +99,7 @@ it('shares one subscription across scopes and cleans it when the last consumer s
   // No VibeAuth listener remains after disposal.
   auth.client.hydrateSession(session());
   expect(auth.status.value).toBe(last);
-  expect(() => auth.useAuth()).toThrow('VIBEAUTH_SCOPE');
+  expect(() => auth.useAuth()).toThrow(expect.objectContaining({ code: 'VIBEAUTH_SCOPE' }));
 });
 
 it('revalidates, exposes errors and recovers without merging separate applications', async () => {
@@ -199,7 +199,7 @@ it('provides application and subtree clients through native DI and composables',
   await a.auth.ready();
   expect(seen).toContain('unauthenticated');
   app.unmount();
-  expect(() => useAuth()).toThrow('VIBEAUTH_CONTEXT');
+  expect(() => useAuth()).toThrow(expect.objectContaining({ code: 'VIBEAUTH_CONTEXT' }));
   const missing = createApp({
     setup: () => {
       useAuth();
@@ -209,7 +209,7 @@ it('provides application and subtree clients through native DI and composables',
   const errors = vi.fn();
   missing.config.errorHandler = errors;
   missing.mount(document.createElement('div'));
-  expect(String(errors.mock.calls[0][0])).toContain('VIBEAUTH_CONTEXT');
+  expect(errors.mock.calls[0][0]).toMatchObject({ code: 'VIBEAUTH_CONTEXT' });
   missing.unmount();
   expect(authKey).toBeTypeOf('symbol');
 });
