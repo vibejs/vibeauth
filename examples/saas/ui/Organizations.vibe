@@ -35,11 +35,13 @@ async function run(action: () => Promise<void>) {
 }
 async function load() {
   const result = await auth.client.organization.list();
-  organizations.value = result.data ?? [];
+  if (result.error) throw new Error();
+  organizations.value = result.data;
 }
 async function select() {
   members.value = [];
   projects.value = [];
+  if (!active.value) return;
   await run(async () => {
     const result = await auth.client.organization.setActive({ organizationId: active.value });
     if (result.error) throw new Error();
@@ -51,8 +53,9 @@ async function select() {
     const resultProjects = await api.workspace.projects({
       params: { organizationId: active.value },
     });
-    if (resultProjects.ok) projects.value = resultProjects.data;
     await auth.refreshSession();
+    if (!resultProjects.ok) throw new Error();
+    projects.value = resultProjects.data;
   });
 }
 async function create() {
@@ -136,7 +139,7 @@ async function createProject() {
     await select();
 }
 onMounted(() => {
-  void load();
+  void run(load);
 });
 </script>
 <template>

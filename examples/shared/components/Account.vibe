@@ -32,6 +32,7 @@ const busy = ref(false);
 const sessions = ref<
   { id: string; current: boolean; createdAt: string; expiresAt: string; userAgent: string | null }[]
 >([]);
+const sessionsFailed = ref(false);
 watch(
   () => auth.user.value?.id,
   () => {
@@ -58,6 +59,7 @@ async function run(action: () => Promise<boolean>) {
 }
 async function loadSessions() {
   const result = await api.account.sessions();
+  sessionsFailed.value = !result.ok;
   if (result.ok) sessions.value = result.data;
 }
 async function save() {
@@ -174,6 +176,7 @@ onMounted(() => {
           >
         </li>
       </ul>
+      <p v-if="sessionsFailed" role="status" class="text-sm">Unable to load your sessions.</p>
       <div class="flex flex-wrap gap-2">
         <Button variant="outline" :disabled="busy" @click="revokeOthers"
           >Sign out other devices</Button
