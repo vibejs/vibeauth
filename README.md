@@ -61,6 +61,7 @@ VibeQuery are optional example integrations.
 - [Database migrations](docs/databases.md)
 - [Deployment](docs/deployment.md)
 - [API reference](docs/api.md)
+- [Error codes](docs/errors.md)
 - [Verification](docs/verification.md)
 
 Build the searchable, responsive documentation website with `pnpm docs:build`.
