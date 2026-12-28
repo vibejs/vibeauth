@@ -3,12 +3,12 @@
 VibeAuth connects Better Auth to vibe.js without owning credentials or sessions. Write
 business contracts, apply server policies, and consume native reactive session state.
 
-Start with [installation](getting-started), then choose the [client](client), [server](server)
-or [router](router) integration. The basic example covers the complete email/password
+Start with [installation](getting-started.md), then choose the [client](client.md), [server](server.md)
+or [router](router.md) integration. The basic example covers the complete email/password
 lifecycle. The SaaS example adds organizations, resource policies, MFA and passkeys.
 
 Tested versions and limitations are explicit in
-[verification](verification). API stability follows the pinned vibe.js 0.1 and Better Auth
+[verification](verification.md). API stability follows the pinned vibe.js 0.1 and Better Auth
 1.7.32 compatibility baseline. No independent security audit has been performed.
 
 | Layer          | Responsibility                                                                         |

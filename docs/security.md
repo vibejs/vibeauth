@@ -42,4 +42,4 @@ Retain Better Auth's password checks and freshness requirements. Rotate secrets 
 supported strategy and rehearse migration/recovery; do not invent cryptography. Account
 linking and trusted providers require an application identity policy. Back up databases and
 migration history. Upgrade Better Auth after reviewing upstream advisories and rerunning the
-integration suite. See the [threat model](threat-model) and [verification boundaries](verification).
+integration suite. See the [threat model](threat-model.md) and [verification boundaries](verification.md).

@@ -46,5 +46,5 @@ async native guard with path-only redirects, compatible with typed routers.
 returns a validated local path or sanitized fallback.
 
 A wrong setup throws an `AuthError`, which both main entries export. Its `code` is one of the
-[error codes](errors). Credential errors remain native Better Auth results, and protected business
+[error codes](errors.md). Credential errors remain native Better Auth results, and protected business
 HTTP errors remain vibe.js problem responses.
