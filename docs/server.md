@@ -64,7 +64,7 @@ const Owner = createAuthGuard(auth, {
 Missing/invalid authentication throws 401. Authenticated permission failures throw 403.
 A boolean `false` is not used for anonymous requests because vibe.js maps it to 403.
 Combining optional authentication with a restriction still requires an authenticated session.
-`allPolicies(...)` requires every supplied policy to grant access.
+`allPolicies(...)` requires every supplied policy to grant access, and at least one policy.
 
 Use vibe.js `token<typeof auth>('Auth')` and `{ provide: Auth, useValue: auth }` when application
 services need DI. Field-initialize `inject(Auth)` in providers; do not use global mutable auth

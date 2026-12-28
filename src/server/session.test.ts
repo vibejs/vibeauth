@@ -102,4 +102,5 @@ it('requires authentication even when optional is combined with a restriction an
       },
     )(authenticated, ctx()),
   ).toBe(false);
+  expect(() => allPolicies()).toThrow(expect.objectContaining({ code: 'VIBEAUTH_NO_POLICY' }));
 });

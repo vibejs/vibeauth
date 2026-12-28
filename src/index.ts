@@ -14,4 +14,5 @@ export {
   useAuthStatus,
   authKey,
 } from './client/context.ts';
+export { AuthError, type AuthErrorCode } from './shared/errors.ts';
 export type { AuthStatus, SafeSession, SessionData } from './shared/types.ts';

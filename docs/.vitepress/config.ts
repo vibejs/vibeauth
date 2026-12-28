@@ -65,6 +65,7 @@ export default defineConfig({
           { text: 'Testing & TypeScript', link: '/testing' },
           { text: 'Troubleshooting', link: '/troubleshooting' },
           { text: 'API reference', link: '/api' },
+          { text: 'Error codes', link: '/errors' },
           { text: 'Migration guide', link: '/migration' },
           { text: 'Verification & limits', link: '/verification' },
         ],

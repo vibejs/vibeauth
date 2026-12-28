@@ -1,4 +1,5 @@
 import { HttpError, type Middleware } from '@usevibejs/server';
+import { AuthError } from '../shared/errors.ts';
 
 export interface AuthHandler {
   handler(request: Request): Promise<Response>;
@@ -64,12 +65,16 @@ export function createAuthMiddleware(
       : undefined;
   const basePath = options.basePath ?? configuredPath ?? '/api/auth';
   if (!/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+$/.test(basePath)) {
-    throw new Error(
-      'VIBEAUTH_INVALID_PATH: Use an absolute authentication path without a trailing slash.',
+    throw new AuthError(
+      'VIBEAUTH_INVALID_PATH',
+      'Use an absolute authentication path without a trailing slash.',
     );
   }
   if (configuredPath && configuredPath !== basePath) {
-    throw new Error('VIBEAUTH_PATH_MISMATCH: Better Auth and middleware basePath must match.');
+    throw new AuthError(
+      'VIBEAUTH_PATH_MISMATCH',
+      'Better Auth and middleware basePath must match.',
+    );
   }
   return async (request: ServerRequest, next) => {
     const path = new URL(request.url).pathname;
