@@ -52,8 +52,6 @@ it('forwards every method, request body, response streams, query, redirects and 
       const forwarded = calls.at(-1);
       expect(forwarded?.method).toBe(method);
       expect(forwarded?.url).toBe(request.url);
-      // Only a request with a body is copied.
-      expect(forwarded === request).toBe(method !== 'POST');
       expect(response.status).toBe(307);
       expect(response.headers.get('location')).toBe('/done?code=a%2Fb');
       expect(response.headers.getSetCookie()).toEqual([
@@ -196,6 +194,23 @@ it('leaves the connection usable after a refused body, and TRACE to the applicat
     expect(await status('TRACE')).toBe(404);
   } finally {
     agent.destroy();
+    await app.close();
+  }
+});
+
+it('tells Better Auth the address of the connection when no proxy does', async () => {
+  class Root {}
+  Module({})(Root);
+  const handler = async ({ headers }: Request) => new Response(headers.get('x-forwarded-for'));
+  const app = await VibeFactory.create(Root, { middleware: [createAuthMiddleware({ handler })] });
+  try {
+    const { url } = await app.listen(0, '127.0.0.1');
+    const target = new URL('/api/auth/sign-in/email', url);
+    const seen = async (init?: RequestInit) => (await fetch(target, init)).text();
+    expect(await seen()).toBe('127.0.0.1');
+    expect(await seen({ method: 'POST', body: '{}' })).toBe('127.0.0.1');
+    expect(await seen({ headers: { 'x-forwarded-for': '1.1.1.1' } })).toBe('1.1.1.1');
+  } finally {
     await app.close();
   }
 });
