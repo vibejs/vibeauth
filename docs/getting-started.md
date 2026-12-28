@@ -49,7 +49,7 @@ createApp(App).use(createAuthPlugin(createVibeAuthClient())).mount('#app');
 Inside `.vibe` setup, call `const state = useAuth()`. Read `state.user.value` and
 `state.status.value`, and call `state.client.signIn.email({ email, password })`. Better Auth
 operations return typed `{ data, error }` results. Keep pending UI until initial validation
-resolves. [Client guide](client).
+resolves. [Client guide](client.md).
 
 ## Run the basic example
 

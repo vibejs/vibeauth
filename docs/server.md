@@ -17,7 +17,7 @@ application covers the auth path as well, so raise both.
 
 Better Auth limits sign-ins by the address in `x-forwarded-for`. A request without this header gets
 the address of its connection, so that clients do not share one limit. See
-[Production deployment](deployment) for servers behind a proxy.
+[Production deployment](deployment.md) for servers behind a proxy.
 
 The original Response is returned: status, redirects, streams and multiple cookies remain Better
 Auth's responsibility. vibe.js adds its normal request ID and suppresses HEAD bodies.
